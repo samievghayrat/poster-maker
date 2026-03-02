@@ -156,6 +156,7 @@ async function scrapeKbCar(url) {
         priceKrw,
         imageUrl,
         allImages: typeof allImages !== 'undefined' ? allImages : [],
+        rawImages: typeof rawImages !== 'undefined' ? rawImages : [],
       };
     });
 
@@ -188,6 +189,7 @@ async function scrapeKbCar(url) {
       priceKrw: data.priceKrw,
       imageUrl: data.imageUrl,
       images: data.allImages || [],
+      allImages: data.rawImages || data.allImages || [],
     };
   } finally {
     await page.close();

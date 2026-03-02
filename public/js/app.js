@@ -80,8 +80,41 @@ function showEditSection(cars) {
   carEditors.innerHTML = '';
 
   cars.forEach((car, idx) => {
+    const allImgs = car.allImages || car.images || [];
+    const selectedImgs = car.images || [];
+    // Store image slot indices (which allImages index is selected for each of 5 slots)
+    const slotIndices = [];
+    for (let s = 0; s < 5; s++) {
+      const selUrl = selectedImgs[s] || '';
+      const found = allImgs.indexOf(selUrl);
+      slotIndices.push(found >= 0 ? found : Math.min(s, allImgs.length - 1));
+    }
+    car._slotIndices = slotIndices;
+
     const card = document.createElement('div');
     card.className = 'car-editor';
+
+    // Build image slot thumbnails
+    const slotLabels = ['Главное', 'Салон 1', 'Салон 2', 'Панель', 'Экстерьер'];
+    let slotsHtml = '';
+    for (let s = 0; s < 5; s++) {
+      const imgUrl = allImgs[slotIndices[s]] || '';
+      const proxied = imgUrl ? `/api/proxy-image?url=${encodeURIComponent(imgUrl)}` : '';
+      slotsHtml += `
+        <div class="img-slot" data-car="${idx}" data-slot="${s}">
+          <div class="img-slot-label">${slotLabels[s]}</div>
+          <div class="img-slot-preview">
+            ${proxied ? `<img src="${proxied}" alt="">` : '<span>—</span>'}
+          </div>
+          <div class="img-slot-controls">
+            <button class="img-slot-btn" data-dir="prev" title="Предыдущее фото">&lt;</button>
+            <span class="img-slot-counter">${slotIndices[s] + 1}/${allImgs.length}</span>
+            <button class="img-slot-btn" data-dir="next" title="Следующее фото">&gt;</button>
+          </div>
+        </div>
+      `;
+    }
+
     card.innerHTML = `
       <div class="car-editor-header">Авто ${idx + 1}</div>
       <div class="car-editor-body">
@@ -125,8 +158,42 @@ function showEditSection(cars) {
           </div>
         </div>
       </div>
+      <div class="car-editor-images">
+        <div class="img-slots-label">Фото для карточки (нажмите &lt; &gt; для замены):</div>
+        <div class="img-slots-row">${slotsHtml}</div>
+      </div>
     `;
     carEditors.appendChild(card);
+  });
+
+  // Attach prev/next handlers
+  document.querySelectorAll('.img-slot-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const slot = e.target.closest('.img-slot');
+      const carIdx = parseInt(slot.dataset.car);
+      const slotIdx = parseInt(slot.dataset.slot);
+      const dir = e.target.dataset.dir;
+      const car = scrapedCars[carIdx];
+      const allImgs = car.allImages || car.images || [];
+      if (allImgs.length === 0) return;
+
+      let current = car._slotIndices[slotIdx];
+      if (dir === 'next') current = (current + 1) % allImgs.length;
+      else current = (current - 1 + allImgs.length) % allImgs.length;
+      car._slotIndices[slotIdx] = current;
+
+      // Update the selected images array
+      car.images[slotIdx] = allImgs[current];
+
+      // Update thumbnail
+      const preview = slot.querySelector('.img-slot-preview');
+      const imgUrl = allImgs[current];
+      const proxied = `/api/proxy-image?url=${encodeURIComponent(imgUrl)}`;
+      preview.innerHTML = `<img src="${proxied}" alt="">`;
+
+      // Update counter
+      slot.querySelector('.img-slot-counter').textContent = `${current + 1}/${allImgs.length}`;
+    });
   });
 
   editSection.classList.remove('hidden');
@@ -179,6 +246,7 @@ function collectEditedCars() {
       price: get('price') || 'По запросу',
       imageUrl: car.imageUrl,
       images: car.images || [],
+      allImages: car.allImages || [],
     };
   });
 }

@@ -330,6 +330,9 @@ async function scrapeCar(url) {
                 }
               }
             }
+
+            // Store ALL good images (OUTER + INNER) for user to swap
+            var allGoodImages = goodPhotos.map(p => toUrl(p));
           }
         }
       } catch (e) {}
@@ -397,6 +400,7 @@ async function scrapeCar(url) {
         fuel,
         priceKrw,
         galleryImages,
+        allGoodImages: typeof allGoodImages !== 'undefined' ? allGoodImages : galleryImages,
       };
     });
 
@@ -468,6 +472,7 @@ async function scrapeCar(url) {
       priceKrw: data.priceKrw,
       imageUrl: data.imageUrl,
       images: data.galleryImages || [],
+      allImages: data.allGoodImages || data.galleryImages || [],
     };
   } finally {
     await page.close();
