@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GHAYRAT-KOREA — Генератор постеров</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <h1>GHAYRAT-KOREA</h1>
+      <p>Генератор постеров для авто из Южной Кореи</p>
+    </header>
+
+    <!-- Step 1: Paste URLs -->
+    <section class="input-section">
+      <div class="form-group">
+        <label for="urls">Ссылки Encar.com / kbChaChaCha (по одной на строку):</label>
+        <textarea id="urls" rows="5" placeholder="https://fem.encar.com/cars/detail/40208510&#10;https://www.kbchachacha.com/public/car/detail.kbc?carSeq=28007818"></textarea>
+      </div>
+      <button id="scrapeBtn" class="btn-primary">Загрузить данные</button>
+    </section>
+
+    <div id="loading" class="loading hidden">
+      <div class="spinner"></div>
+      <p>Загрузка данных с Encar.com...</p>
+    </div>
+
+    <div id="error" class="error-box hidden"></div>
+
+    <!-- Step 2: Edit data -->
+    <section id="editSection" class="edit-section hidden">
+      <h2 class="section-title">Настройки постера</h2>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="posterTitle">Заголовок:</label>
+          <input type="text" id="posterTitle" value="ТОП 4 ВЫГОДНЫХ ВАРИАНТА">
+        </div>
+        <div class="form-group">
+          <label for="posterSubtitle">Подзаголовок:</label>
+          <input type="text" id="posterSubtitle" value="Авто из Южной Кореи">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="posterDate">Дата:</label>
+          <input type="text" id="posterDate" value="">
+        </div>
+        <div class="form-group">
+          <label for="priceLabel">Подпись цены:</label>
+          <input type="text" id="priceLabel" value="Стоимость до Владивостока">
+        </div>
+        <div class="form-group">
+          <label for="pageNum">Страница:</label>
+          <input type="number" id="pageNum" min="1" value="1">
+        </div>
+      </div>
+
+      <h2 class="section-title">Контакты и QR-коды</h2>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="tgUrl">Ссылка Telegram (для QR-кода):</label>
+          <input type="text" id="tgUrl" value="https://t.me/ghayrat_korea">
+        </div>
+        <div class="form-group">
+          <label for="waUrl">Ссылка WhatsApp (для QR-кода):</label>
+          <input type="text" id="waUrl" value="https://wa.me/821099221601">
+        </div>
+      </div>
+
+      <h2 class="section-title">Автомобили</h2>
+      <div id="carEditors"></div>
+
+      <button id="generateBtn" class="btn-primary">Создать постер</button>
+    </section>
+
+    <!-- Step 3: Poster preview -->
+    <section id="posterSection" class="poster-section hidden">
+      <div class="poster-controls">
+        <button id="downloadAllBtn" class="btn-secondary">Скачать все страницы</button>
+      </div>
+      <div id="posterContainer"></div>
+      <div class="poster-controls">
+        <button id="downloadAllBtnBottom" class="btn-secondary">Скачать все страницы</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
+  <script src="/js/caveat-font.js"></script>
+  <script src="/js/poster.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
