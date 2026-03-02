@@ -288,6 +288,9 @@ async function scrapeCar(url) {
             inners.sort((a, b) => a.code.localeCompare(b.code));
             options.sort((a, b) => a.code.localeCompare(b.code));
 
+            // Only use OUTER and INNER photos — never OPTION (engine, wheel close-ups, etc.)
+            const goodPhotos = [...outers, ...inners];
+
             // Pick 5 key images with built-in dedup
             // Order: 1=front exterior, 2=interior, 3=interior, 4=dashboard, 5=exterior angle
             const seen = new Set();
@@ -303,7 +306,7 @@ async function scrapeCar(url) {
             };
 
             // 1. Hero: main exterior front view
-            pick([byCode['001'], outers[0], photos[0]]);
+            pick([byCode['001'], outers[0], goodPhotos[0]]);
 
             // 2. Interior: wide interior / seats view
             pick([byCode['008'], byCode['007'], ...inners]);
@@ -317,9 +320,9 @@ async function scrapeCar(url) {
             // 5. Different exterior angle (rear, side — not front again)
             pick([byCode['005'], byCode['004'], byCode['003'], byCode['002'], ...outers]);
 
-            // Fill from unused INNER/OUTER if still < 5
+            // Fill from unused INNER/OUTER only if still < 5
             if (galleryImages.length < 5) {
-              for (const p of [...inners, ...outers]) {
+              for (const p of goodPhotos) {
                 if (!seen.has(p.code)) {
                   seen.add(p.code);
                   galleryImages.push(toUrl(p));
