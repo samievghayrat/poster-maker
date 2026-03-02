@@ -331,8 +331,8 @@ async function scrapeCar(url) {
               }
             }
 
-            // Store ALL good images (OUTER + INNER) for user to swap
-            var allGoodImages = goodPhotos.map(p => toUrl(p));
+            // Store ALL images (OUTER + INNER + OPTION) for user to browse and swap
+            var allGoodImages = [...outers, ...inners, ...options].map(p => toUrl(p));
           }
         }
       } catch (e) {}
